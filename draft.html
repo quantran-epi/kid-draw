@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#FFE9A8">
+<title>Bé Tô Màu</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{
+    height:100%;margin:0;overflow:hidden;position:fixed;inset:0;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+    touch-action:none;overscroll-behavior:none;
+    font-family:ui-rounded,"SF Pro Rounded","Nunito",system-ui,-apple-system,sans-serif;
+    background:linear-gradient(170deg,#FFF3C4 0%,#FFE0E9 40%,#D8F0FF 100%);
+    color:#4A3B32;
+  }
+  .blob{position:fixed;border-radius:50%;pointer-events:none;opacity:.5;filter:blur(2px);animation:float 14s ease-in-out infinite}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-26px)}}
+
+  #app{position:fixed;inset:0;display:flex;flex-direction:column;padding:calc(6px + env(safe-area-inset-top)) 0 calc(2px + env(safe-area-inset-bottom))}
+
+  #hud{height:52px;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:0 18px;gap:10px}
+
+  .rnd{background:#fff;border:none;border-radius:999px;display:grid;place-items:center;
+    box-shadow:0 4px 0 rgba(74,59,50,.16),0 10px 22px rgba(74,59,50,.14);cursor:pointer;
+    transition:transform .12s}
+  .rnd:active{transform:scale(.92)}
+  #music{width:52px;height:52px;font-size:23px}
+  #music.off{opacity:.45}
+  #tools{display:flex;gap:10px}
+  #tools button{width:52px;height:52px;font-size:24px}
+
+  #themes{flex:0 0 auto;display:flex;justify-content:center;gap:10px;padding:2px 12px 4px}
+  .theme{display:flex;align-items:center;gap:8px;border:none;cursor:pointer;
+    padding:9px 20px;border-radius:999px;background:rgba(255,255,255,.62);
+    font:inherit;font-size:19px;font-weight:800;color:#4A3B32;
+    box-shadow:0 3px 0 rgba(74,59,50,.10);transition:transform .14s,background .2s}
+  .theme .em{font-size:25px;line-height:1}
+  .theme:active{transform:scale(.94)}
+  .theme.on{background:#fff;box-shadow:0 0 0 4px #FFD93D,0 6px 16px rgba(74,59,50,.16)}
+  .theme .nm{display:none}
+  @media (min-width:760px){ .theme .nm{display:inline} }
+
+  #stage{flex:1 1 auto;position:relative;min-height:0;display:grid;place-items:center;padding:0 6px}
+  #art{width:100%;height:100%;display:block;filter:drop-shadow(0 10px 24px rgba(74,59,50,.10))}
+  #art .pk{fill:#fff;stroke:#4A3B32;stroke-width:6;stroke-linejoin:round;stroke-linecap:round;transition:fill .12s}
+  #art .fx{stroke:none}
+  #art .ln{fill:none;stroke:#4A3B32;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+  #art .pk.pop{transform-box:fill-box;transform-origin:center;animation:pop .34s cubic-bezier(.34,1.56,.64,1)}
+  @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.04)}100%{transform:scale(1)}}
+
+  .arrow{position:absolute;top:50%;transform:translateY(-50%);width:58px;height:92px;border:none;border-radius:24px;
+    background:rgba(255,255,255,.72);font-size:30px;color:#4A3B32;cursor:pointer;display:grid;place-items:center;
+    box-shadow:0 4px 14px rgba(74,59,50,.12);transition:transform .12s}
+  .arrow:active{transform:translateY(-50%) scale(.92)}
+  .arrow.l{left:2px}.arrow.r{right:2px}
+
+  #palette{flex:0 0 auto;display:grid;grid-template-columns:repeat(10,1fr);
+    gap:min(1.2vw,14px);padding:8px max(16px,2vw) 4px;max-width:900px;margin:0 auto;width:100%}
+  .col{width:100%;max-width:72px;aspect-ratio:1;justify-self:center;border-radius:50%;border:4px solid #fff;cursor:pointer;
+    box-shadow:0 5px 0 rgba(74,59,50,.14),0 10px 18px rgba(74,59,50,.12);
+    transition:transform .14s,box-shadow .14s}
+  .col:active{transform:scale(.9)}
+  .col.on{transform:scale(1.16);box-shadow:0 0 0 5px #FFD93D,0 10px 20px rgba(74,59,50,.22)}
+
+  #splash{position:fixed;inset:0;z-index:50;display:grid;place-items:center;
+    background:linear-gradient(170deg,#FFF3C4,#FFE0E9 45%,#D8F0FF);transition:opacity .4s}
+  #splash.hide{opacity:0;pointer-events:none}
+  #splash .card{display:grid;place-items:center;gap:26px;text-align:center}
+  #splash h1{margin:0;font-size:clamp(34px,7vw,62px);letter-spacing:1px}
+  #splash .pal{display:flex;gap:12px}
+  #splash .pal i{width:26px;height:26px;border-radius:50%;display:block;animation:bounce 1.6s ease-in-out infinite}
+  #splash .pal i:nth-child(2){animation-delay:.1s}#splash .pal i:nth-child(3){animation-delay:.2s}
+  #splash .pal i:nth-child(4){animation-delay:.3s}#splash .pal i:nth-child(5){animation-delay:.4s}
+  @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+  #play{width:132px;height:132px;border-radius:50%;border:none;cursor:pointer;
+    background:#fff;font-size:58px;display:grid;place-items:center;color:#FF8A3D;
+    box-shadow:0 8px 0 #FFD93D,0 18px 36px rgba(255,138,61,.32);animation:pulse 2s ease-in-out infinite}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+
+  .conf{position:fixed;width:14px;height:14px;border-radius:4px;pointer-events:none;z-index:40;animation:fall 1.6s ease-in forwards}
+  @keyframes fall{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--dx),90vh) rotate(720deg);opacity:0}}
+
+  #toast{position:fixed;left:50%;top:16%;transform:translate(-50%,-20px);z-index:45;
+    background:#fff;padding:14px 30px;border-radius:999px;font-size:26px;font-weight:800;
+    box-shadow:0 10px 30px rgba(74,59,50,.18);opacity:0;transition:.28s;pointer-events:none}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="blob" style="width:220px;height:220px;background:#FFD93D;left:-70px;top:8%;animation-delay:-3s"></div>
+<div class="blob" style="width:160px;height:160px;background:#7FD8FF;right:-40px;top:22%;animation-delay:-7s"></div>
+<div class="blob" style="width:190px;height:190px;background:#FFA8C9;right:12%;bottom:26%;opacity:.4;animation-delay:-11s"></div>
+
+<div id="app">
+  <header id="hud">
+    <button id="music" class="rnd" aria-label="Nhạc">🎵</button>
+    <div id="tools">
+      <button id="wand" class="rnd" aria-label="Tô hết">🪄</button>
+      <button id="reset" class="rnd" aria-label="Tô lại">🧽</button>
+    </div>
+  </header>
+
+  <nav id="themes"></nav>
+
+  <main id="stage">
+    <button class="arrow l" id="prev" aria-label="Tranh trước">‹</button>
+    <svg id="art" viewBox="0 0 600 600" preserveAspectRatio="xMidYMid meet" aria-label="Tranh tô màu"></svg>
+    <button class="arrow r" id="next" aria-label="Tranh sau">›</button>
+  </main>
+
+  <footer id="palette"></footer>
+</div>
+
+<div id="toast">Tuyệt vời! 🎉</div>
+
+<div id="splash">
+  <div class="card">
+    <div class="pal">
+      <i style="background:#FF4D4D"></i><i style="background:#FF8A3D"></i><i style="background:#FFD93D"></i>
+      <i style="background:#6BCB3D"></i><i style="background:#4D9BFF"></i>
+    </div>
+    <h1>Bé Tô Màu</h1>
+    <button id="play" aria-label="Bắt đầu">▶</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const COLORS = ['#FF4D4D','#FF8A3D','#FFD93D','#6BCB3D','#3DD6C4','#4D9BFF','#A66CFF','#FF7EB6','#C98A5B','#FFFFFF'];
+
+  /* ---------- tranh, chia theo chủ đề, mỗi chủ đề từ đơn giản → phức tạp ---------- */
+  const THEMES = [
+    { em:'🐾', name:'Động vật', items:[
+      { name:'Cá vàng', svg:`
+        <circle class="fx" cx="88" cy="222" r="13" fill="#9FD8FF"/>
+        <circle class="fx" cx="62" cy="286" r="9" fill="#9FD8FF"/>
+        <path class="pk" d="M110 300 C 170 175 400 175 465 300 C 400 425 170 425 110 300 Z"/>
+        <path class="pk" d="M455 300 L575 195 L575 405 Z"/>
+        <path class="pk" d="M255 202 L300 110 L355 198 Z"/>
+        <path class="pk" d="M285 394 L320 470 L365 398 Z"/>
+        <circle class="fx" cx="208" cy="272" r="20"/>
+        <circle class="fx" cx="215" cy="265" r="6" fill="#fff"/>
+        <path class="ln" d="M132 306 q22 24 46 6"/>
+      `},
+      { name:'Mèo con', svg:`
+        <path class="pk" d="M470 296 C 510 340 505 420 470 462 C 452 482 470 500 490 492 C 520 480 526 430 506 400 C 486 372 462 340 486 306 Z"/>
+        <path class="pk" d="M195 505 C 170 385 215 300 300 300 C 385 300 430 385 405 505 Z"/>
+        <ellipse class="pk" cx="256" cy="514" rx="46" ry="30"/>
+        <ellipse class="pk" cx="344" cy="514" rx="46" ry="30"/>
+        <path class="pk" d="M205 152 L228 56 L302 120 Z"/>
+        <path class="pk" d="M395 152 L372 56 L298 120 Z"/>
+        <circle class="pk" cx="300" cy="218" r="122"/>
+        <circle class="fx" cx="258" cy="206" r="13"/>
+        <circle class="fx" cx="342" cy="206" r="13"/>
+        <path class="fx" d="M286 244 h28 l-14 17 Z" fill="#FF7EB6"/>
+        <path class="ln" d="M300 261 v9 M300 270 q-20 20 -38 6 M300 270 q20 20 38 6"/>
+        <path class="ln" d="M262 250 L152 236 M262 264 L152 270 M338 250 L448 236 M338 264 L448 270"/>
+      `},
+      { name:'Bướm xinh', svg:`
+        <path class="pk" d="M282 268 C 200 120 45 150 62 268 C 72 340 180 352 282 300 Z"/>
+        <path class="pk" d="M318 268 C 400 120 555 150 538 268 C 528 340 420 352 318 300 Z"/>
+        <path class="pk" d="M282 330 C 205 330 130 395 160 480 C 190 550 272 468 288 392 Z"/>
+        <path class="pk" d="M318 330 C 395 330 470 395 440 480 C 410 550 328 468 312 392 Z"/>
+        <ellipse class="pk" cx="300" cy="320" rx="30" ry="118"/>
+        <circle class="pk" cx="300" cy="196" r="42"/>
+        <path class="ln" d="M288 200 C 272 152 242 132 222 120"/>
+        <path class="ln" d="M312 200 C 328 152 358 132 378 120"/>
+        <circle class="fx" cx="222" cy="120" r="12" fill="#FF7EB6"/>
+        <circle class="fx" cx="378" cy="120" r="12" fill="#FF7EB6"/>
+        <circle class="fx" cx="287" cy="190" r="7"/>
+        <circle class="fx" cx="313" cy="190" r="7"/>
+      `},
+      { name:'Chú voi', svg:`
+        <ellipse class="pk" cx="356" cy="400" rx="176" ry="140"/>
+        <rect class="pk" x="296" y="474" width="76" height="108" rx="34"/>
+        <rect class="pk" x="446" y="474" width="76" height="108" rx="34"/>
+        <path class="pk" d="M212 400 C 206 470 204 516 200 556 C 196 596 250 600 254 564 C 256 534 222 530 216 554 C 212 512 218 458 238 402 Z"/>
+        <circle class="pk" cx="212" cy="282" r="116"/>
+        <ellipse class="pk" cx="274" cy="296" rx="62" ry="80"/>
+        <circle class="fx" cx="150" cy="250" r="14"/>
+        <path class="ln" d="M500 368 q40 26 12 62"/>
+      `}
+    ]},
+    { em:'🚗', name:'Xe cộ', items:[
+      { name:'Xe hơi', svg:`
+        <path class="pk" d="M180 302 L246 186 L372 186 L432 302 Z"/>
+        <rect class="pk" x="85" y="290" width="430" height="145" rx="55"/>
+        <path class="pk" d="M207 292 L253 213 L346 213 L393 292 Z"/>
+        <rect class="fx" x="466" y="332" width="36" height="26" rx="12" fill="#FFD93D"/>
+        <circle class="pk" cx="185" cy="452" r="62"/>
+        <circle class="pk" cx="415" cy="452" r="62"/>
+        <circle class="fx" cx="185" cy="452" r="24"/>
+        <circle class="fx" cx="415" cy="452" r="24"/>
+        <path class="ln" d="M100 372 h60"/>
+      `},
+      { name:'Tên lửa', svg:`
+        <path class="pk" d="M300 68 C 372 132 396 224 396 320 C 396 366 380 404 360 430 L240 430 C 220 404 204 366 204 320 C 204 224 228 132 300 68 Z"/>
+        <circle class="pk" cx="300" cy="244" r="52"/>
+        <path class="pk" d="M204 320 L130 460 L204 430 Z"/>
+        <path class="pk" d="M396 320 L470 460 L396 430 Z"/>
+        <path class="pk" d="M240 430 L258 512 L342 512 L360 430 Z"/>
+        <path class="pk" d="M270 516 C 268 560 276 588 300 604 C 324 588 332 560 330 516 Z"/>
+        <circle class="fx" cx="300" cy="244" r="32" fill="#BFE9FF"/>
+        <path class="ln" d="M300 404 v14"/>
+      `},
+      { name:'Xe tải', svg:`
+        <rect class="pk" x="60" y="222" width="292" height="196" rx="16"/>
+        <path class="pk" d="M352 268 L352 418 L548 418 L548 330 C 548 296 528 268 496 268 Z"/>
+        <path class="pk" d="M380 296 L380 348 L518 348 C 518 320 506 296 480 296 Z"/>
+        <rect class="pk" x="60" y="160" width="292" height="62" rx="14"/>
+        <rect class="fx" x="536" y="356" width="28" height="22" rx="8" fill="#FFD93D"/>
+        <circle class="pk" cx="160" cy="434" r="58"/>
+        <circle class="pk" cx="470" cy="434" r="58"/>
+        <circle class="fx" cx="160" cy="434" r="22"/>
+        <circle class="fx" cx="470" cy="434" r="22"/>
+        <path class="ln" d="M86 240 v160 M122 240 v160 M158 240 v160"/>
+      `}
+    ]},
+    { em:'🌈', name:'Thiên nhiên', items:[
+      { name:'Bong bóng', svg:`
+        <path class="pk" d="M300 120 C 380 120 420 200 420 270 C 420 380 340 430 300 470 C 260 430 180 380 180 270 C 180 200 220 120 300 120 Z"/>
+        <path class="pk" d="M300 468 L268 512 L332 512 Z"/>
+        <path class="pk" d="M470 118 C 470 86 502 70 526 82 C 532 46 586 46 592 88 C 600 128 566 148 538 142 C 510 150 470 148 470 118 Z"/>
+        <path class="ln" d="M300 512 q20 42 -4 80 q-22 34 6 60"/>
+      `},
+      { name:'Quả táo', svg:`
+        <path class="pk" d="M300 196 C 250 142 156 168 156 268 C 156 378 236 486 300 486 C 364 486 444 378 444 268 C 444 168 350 142 300 196 Z"/>
+        <path class="pk" d="M292 200 q-10 -54 6 -84 l20 8 q-16 30 -8 78 Z"/>
+        <path class="pk" d="M322 126 C 366 92 428 108 448 150 C 406 188 344 176 322 126 Z"/>
+        <path class="fx" d="M220 250 q-18 34 0 62" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" opacity=".7"/>
+      `},
+      { name:'Mặt trời', svg:`
+        <path class="pk" d="M448 272 L515 300 L448 328 Z M385 424 L452 452 L424 385 Z
+          M272 448 L300 515 L328 448 Z M176 385 L148 452 L215 424 Z
+          M152 272 L85 300 L152 328 Z M215 176 L148 148 L176 215 Z
+          M272 152 L300 85 L328 152 Z M404 241 L424 176 L359 196 Z"/>
+        <circle class="pk" cx="300" cy="300" r="112"/>
+        <circle class="fx" cx="264" cy="286" r="13"/>
+        <circle class="fx" cx="336" cy="286" r="13"/>
+        <path class="ln" d="M262 336 q38 40 76 0"/>
+      `},
+      { name:'Ngôi nhà', svg:`
+        <path class="pk" d="M40 512 q262 -52 520 0 v70 h-520 Z"/>
+        <rect class="pk" x="168" y="306" width="264" height="218"/>
+        <path class="pk" d="M132 312 L300 152 L468 312 Z"/>
+        <rect class="pk" x="376" y="186" width="46" height="74"/>
+        <rect class="pk" x="272" y="398" width="62" height="126" rx="8"/>
+        <rect class="pk" x="192" y="346" width="58" height="58" rx="8"/>
+        <rect class="pk" x="352" y="346" width="58" height="58" rx="8"/>
+        <circle class="pk" cx="508" cy="118" r="52"/>
+        <path class="pk" d="M470 96 C 470 68 498 54 518 64 C 524 34 566 34 572 68 C 578 100 550 116 528 112 C 504 118 470 118 470 96 Z"/>
+        <rect class="pk" x="78" y="420" width="30" height="94" rx="6"/>
+        <circle class="pk" cx="93" cy="392" r="62"/>
+        <path class="ln" d="M272 462 h62"/>
+      `},
+      { name:'Biển xanh', svg:`
+        <rect class="pk" x="0" y="0" width="600" height="600"/>
+        <circle class="pk" cx="482" cy="112" r="62"/>
+        <path class="pk" d="M0 372 q75 -30 150 0 q75 30 150 0 q75 -30 150 0 q75 30 150 0 v228 h-600 Z"/>
+        <path class="pk" d="M120 470 q110 -70 240 -10 q-120 66 -240 10 Z"/>
+        <path class="pk" d="M170 430 C 168 372 176 330 190 300 l22 10 C 198 344 192 386 196 432 Z"/>
+        <path class="pk" d="M200 306 C 150 258 92 262 62 296 C 108 320 164 326 200 306 Z"/>
+        <path class="pk" d="M200 306 C 240 252 306 252 336 292 C 292 322 240 326 200 306 Z"/>
+        <path class="pk" d="M200 306 C 186 250 214 208 258 192 C 262 240 244 282 200 306 Z"/>
+        <path class="pk" d="M400 372 L488 372 L466 412 L422 412 Z"/>
+        <path class="pk" d="M444 358 L444 246 L508 358 Z"/>
+        <path class="pk" d="M40 118 C 44 84 96 76 112 100 C 128 74 180 84 178 118 C 176 150 138 164 108 156 C 74 166 36 152 40 118 Z"/>
+        <path class="ln" d="M330 120 q14 -14 28 0 q14 -14 28 0"/>
+        <path class="ln" d="M280 176 q12 -12 24 0 q12 -12 24 0"/>
+      `}
+    ]}
+  ];
+
+  const $ = s => document.querySelector(s);
+  const NS = 'http://www.w3.org/2000/svg';
+  const art = $('#art'), palette = $('#palette'), themesEl = $('#themes');
+  const state = { color:'#FF4D4D', t:0, i:0, sound:true, music:true, ac:null, musicTimer:null, step:0 };
+  let gid = 0;
+  const cur = () => THEMES[state.t].items[state.i];
+
+  /* ---------- audio ---------- */
+  function ac(){
+    if (!state.ac) state.ac = new (window.AudioContext || window.webkitAudioContext)();
+    if (state.ac.state === 'suspended') state.ac.resume();
+    return state.ac;
+  }
+  function tone(freq, when, dur, vol, type='sine', glideTo){
+    const c = ac(), o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, when);
+    if (glideTo) o.frequency.exponentialRampToValueAtTime(glideTo, when + dur);
+    g.gain.setValueAtTime(0, when);
+    g.gain.linearRampToValueAtTime(vol, when + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+    o.connect(g).connect(c.destination);
+    o.start(when); o.stop(when + dur + 0.05);
+  }
+  const sfx = {
+    tap(when){ tone(760, when, .10, .10, 'sine', 1180); },
+    plop(when){ tone(520, when, .16, .13, 'sine', 200); tone(1040, when, .08, .05, 'triangle'); },
+    swish(when){
+      const c = ac(), n = c.createBufferSource();
+      const len = Math.floor(c.sampleRate * .35), buf = c.createBuffer(1, len, c.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i=0;i<len;i++) d[i] = (Math.random()*2-1) * Math.pow(1-i/len, 3);
+      n.buffer = buf;
+      const f = c.createBiquadFilter(); f.type='bandpass'; f.frequency.setValueAtTime(400,when);
+      f.frequency.exponentialRampToValueAtTime(2600, when+.3); f.Q.value = 1.4;
+      const g = c.createGain(); g.gain.value = .18;
+      n.connect(f).connect(g).connect(c.destination); n.start(when);
+    },
+    win(when){ [0,4,7,12,16].forEach((s,i)=> tone(523.25*Math.pow(2,s/12), when+i*.10, .34, .09, 'triangle')); }
+  };
+  function play(name){ if(!state.sound) return; try{ sfx[name](ac().currentTime); }catch(e){} }
+
+  /* nhạc nền: vòng pentatonic nhẹ */
+  const MEL = [0,2,4,7,4,2,0,4, 2,4,7,9,7,4,2,0, 0,4,7,12,7,4,0,2, 4,2,0,2,4,7,4,2];
+  const ROOT = 261.63;
+  function musicStep(){
+    if (!state.music) return;
+    const t = ac().currentTime, s = MEL[state.step % MEL.length];
+    tone(ROOT*Math.pow(2,s/12)*2, t, .5, .045, 'triangle');
+    if (state.step % 8 === 0) tone(ROOT*Math.pow(2,s/12)/2, t, 1.4, .05, 'sine');
+    state.step++;
+  }
+  function musicOn(){ musicOff(); if(!state.music) return; state.musicTimer = setInterval(musicStep, 320); }
+  function musicOff(){ clearInterval(state.musicTimer); state.musicTimer = null; }
+
+  /* ---------- vẽ tranh ---------- */
+  function paintable(){ return [...art.querySelectorAll('.pk')]; }
+
+  function render(){
+    const d = cur();
+    art.innerHTML = '<defs></defs>' + d.svg;
+    art.setAttribute('aria-label', d.name);
+    paintable().forEach(el => {
+      el.addEventListener('pointerdown', e => { e.preventDefault(); fill(el); });
+    });
+    document.querySelectorAll('.theme').forEach((b,k)=> b.classList.toggle('on', k === state.t));
+    if (palette.children.length)
+      palette.querySelectorAll('.col').forEach(el => el.classList.toggle('on', el.dataset.c === state.color));
+  }
+
+  /* màu lan toả từ tâm phần được tô */
+  function spread(el, color){
+    const defs = art.querySelector('defs');
+    const b = el.getBBox();
+    const cx = b.x + b.width/2, cy = b.y + b.height/2;
+    const R = Math.hypot(b.width, b.height) * 0.62 + 30;
+    const id = 'sg' + (++gid);
+    const g = document.createElementNS(NS, 'radialGradient');
+    g.id = id;
+    g.setAttribute('gradientUnits', 'userSpaceOnUse');
+    g.setAttribute('cx', cx); g.setAttribute('cy', cy); g.setAttribute('r', R);
+    const mk = (off, op) => {
+      const s = document.createElementNS(NS, 'stop');
+      s.setAttribute('offset', off); s.setAttribute('stop-color', color); s.setAttribute('stop-opacity', op);
+      return s;
+    };
+    const s1 = mk(0,1), s2 = mk(0,1), s3 = mk(0.001,0), s4 = mk(1,0);
+    g.append(s1, s2, s3, s4);
+    defs.appendChild(g);
+    el.style.fill = `url(#${id})`;
+    const DUR = 360, t0 = performance.now();
+    (function step(t){
+      const p = Math.min(1, (t - t0) / DUR), e = p * 1.02;
+      s2.setAttribute('offset', e.toFixed(4));
+      s3.setAttribute('offset', Math.min(1, e + 0.0004).toFixed(4));
+      if (p < 1) requestAnimationFrame(step);
+      else { el.style.fill = color; g.remove(); }
+    })(t0);
+  }
+
+  function fill(el){
+    if (el.dataset.done === '1') { play('tap'); return; }
+    el.dataset.done = '1';
+    spread(el, state.color);
+    el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+    play('plop');
+    if (navigator.vibrate) navigator.vibrate(8);
+    if (paintable().every(p => p.dataset.done === '1')) setTimeout(celebrate, 320);
+  }
+
+  function celebrate(){
+    play('win');
+    toast('Tuyệt vời! 🎉');
+    for (let i=0;i<34;i++){
+      const c = document.createElement('div');
+      c.className = 'conf';
+      c.style.left = (10 + Math.random()*80) + 'vw';
+      c.style.top = '-20px';
+      c.style.background = COLORS[Math.floor(Math.random()*COLORS.length)];
+      c.style.setProperty('--dx', (Math.random()*160-80) + 'px');
+      c.style.animationDelay = (Math.random()*.5) + 's';
+      document.body.appendChild(c);
+      setTimeout(()=>c.remove(), 2400);
+    }
+  }
+  function toast(txt){
+    const t = $('#toast'); t.textContent = txt; t.classList.add('show');
+    clearTimeout(t._t); t._t = setTimeout(()=>t.classList.remove('show'), 1700);
+  }
+  function magic(){
+    play('swish');
+    paintable().filter(p => p.dataset.done !== '1').forEach((el,i)=> setTimeout(()=>{
+      el.dataset.done = '1';
+      spread(el, COLORS[Math.floor(Math.random()*COLORS.length)]);
+      el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+      if (i % 2 === 0 && state.sound) try{ sfx.plop(ac().currentTime); }catch(e){}
+    }, i*90));
+  }
+  function reset(){
+    paintable().forEach(p => { p.style.fill = ''; p.dataset.done = ''; });
+    play('tap');
+  }
+  function go(dir){
+    const n = THEMES[state.t].items.length;
+    state.i = (state.i + dir + n) % n;
+    render(); play('tap');
+  }
+  function pickTheme(k){
+    state.t = k; state.i = 0;
+    render(); play('tap');
+  }
+
+  /* ---------- chủ đề ---------- */
+  THEMES.forEach((th, k) => {
+    const b = document.createElement('button');
+    b.className = 'theme';
+    b.innerHTML = `<span class="em">${th.em}</span><span class="nm">${th.name}</span>`;
+    b.setAttribute('aria-label', th.name);
+    b.addEventListener('pointerdown', e => { e.preventDefault(); pickTheme(k); });
+    themesEl.appendChild(b);
+  });
+
+  /* ---------- bảng màu ---------- */
+  COLORS.forEach(c => {
+    const b = document.createElement('button');
+    b.className = 'col'; b.dataset.c = c; b.style.background = c;
+    if (c === '#FFFFFF') b.style.boxShadow = '0 5px 0 rgba(74,59,50,.14),0 10px 18px rgba(74,59,50,.12),inset 0 0 0 2px #eee';
+    b.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      state.color = c;
+      palette.querySelectorAll('.col').forEach(x => x.classList.toggle('on', x === b));
+      play('tap');
+    });
+    palette.appendChild(b);
+  });
+
+  /* ---------- điều khiển ---------- */
+  $('#prev').addEventListener('click', ()=>go(-1));
+  $('#next').addEventListener('click', ()=>go(1));
+  $('#wand').addEventListener('click', magic);
+  $('#reset').addEventListener('click', reset);
+  $('#music').addEventListener('click', () => {
+    state.music = !state.music;
+    $('#music').classList.toggle('off', !state.music);
+    $('#music').textContent = state.music ? '🎵' : '🔇';
+    if (state.music) musicOn(); else musicOff();
+    play('tap');
+  });
+
+  /* vuốt để chuyển tranh */
+  let sx = 0, sy = 0, sw = false;
+  const stage = $('#stage');
+  stage.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; sx = e.clientX; sy = e.clientY; sw = true; });
+  stage.addEventListener('pointerup', e => {
+    if (!sw) return; sw = false;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy)*1.4) go(dx < 0 ? 1 : -1);
+  });
+
+  /* ---------- khởi động ---------- */
+  async function start(){
+    ac();
+    $('#splash').classList.add('hide');
+    musicOn();
+    try { if (navigator.wakeLock) await navigator.wakeLock.request('screen'); } catch(e){}
+  }
+  $('#play').addEventListener('click', start);
+
+  render();
+
+  document.addEventListener('gesturestart', e => e.preventDefault());
+  document.addEventListener('dblclick', e => e.preventDefault(), {passive:false});
+})();
+</script>
+</body>
+</html>
