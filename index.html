@@ -10,32 +10,35 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='38' cy='40' r='22' fill='%23FF4D4D'/%3E%3Ccircle cx='64' cy='40' r='22' fill='%234D9BFF' opacity='.85'/%3E%3Ccircle cx='38' cy='66' r='22' fill='%23FFD93D' opacity='.9'/%3E%3Ccircle cx='64' cy='66' r='22' fill='%236BCB3D' opacity='.85'/%3E%3C/svg%3E">
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{height:100%;margin:0;overflow:hidden;position:fixed;inset:0;
+  html,body{height:100%;margin:0;overflow:hidden;position:fixed;top:0;right:0;bottom:0;left:0;
     -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
     touch-action:none;overscroll-behavior:none;
     font-family:ui-rounded,"SF Pro Rounded","Nunito",system-ui,-apple-system,sans-serif;
     background:linear-gradient(170deg,#FFF3C4 0%,#FFE0E9 42%,#D8F0FF 100%);color:#4A3B32}
   .blob{position:fixed;border-radius:50%;pointer-events:none;opacity:.4;filter:blur(2px);animation:float 16s ease-in-out infinite}
   @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-28px)}}
-  #app{position:fixed;inset:0;display:flex;flex-direction:column;
+  #app{position:fixed;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;
     padding:calc(6px + env(safe-area-inset-top)) 0 calc(4px + env(safe-area-inset-bottom))}
-  #hud{height:56px;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:0 20px;gap:10px}
-  .rnd{background:#fff;border:none;border-radius:999px;display:grid;place-items:center;cursor:pointer;
+  #hud{height:56px;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:0 20px}
+  .rnd{background:#fff;border:none;border-radius:999px;padding:0;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
     box-shadow:0 4px 0 rgba(74,59,50,.16),0 10px 22px rgba(74,59,50,.14);transition:transform .12s}
   .rnd:active{transform:scale(.92)}
-  #music{width:52px;height:52px;font-size:23px}
+  .rnd svg{display:block}
+  #music{width:52px;height:52px;flex:0 0 52px}
   #music.off{opacity:.4}
-  #tools{display:flex;gap:10px}
-  #tools button{width:52px;height:52px;font-size:24px}
+  #tools{display:flex}
+  #tools button + button{margin-left:10px}
+  #tools button{width:52px;height:52px;flex:0 0 52px}
   #title{font-size:17px;font-weight:800;opacity:.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:38vw}
 
-  #themes{flex:0 0 auto;display:flex;justify-content:center;gap:10px;padding:6px 14px 22px;overflow-x:auto;scrollbar-width:none}
+  #themes{flex:0 0 auto;display:flex;justify-content:center;padding:6px 14px 22px;overflow-x:auto;scrollbar-width:none}
+  .theme + .theme{margin-left:10px}
   #themes::-webkit-scrollbar{display:none}
-  .theme{display:flex;align-items:center;gap:7px;border:none;cursor:pointer;flex:0 0 auto;
+  .theme{display:flex;align-items:center;border:none;cursor:pointer;flex:0 0 auto;white-space:nowrap;
     padding:8px 15px;border-radius:999px;background:rgba(255,255,255,.6);
     font:inherit;font-size:17px;font-weight:800;color:#4A3B32;
     box-shadow:0 3px 0 rgba(74,59,50,.1);transition:transform .14s,background .2s}
-  .theme .em{font-size:23px;line-height:1}
+  .theme .em{font-size:23px;line-height:1;display:inline-block;vertical-align:middle;margin-right:7px}
   .theme:active{transform:scale(.94)}
   .theme.on{background:#fff;box-shadow:0 0 0 4px #FFD93D,0 6px 16px rgba(74,59,50,.16)}
   .theme .nm{display:none}
@@ -48,25 +51,38 @@
   #cv.done{animation:yay .6s ease}
   @keyframes yay{0%,100%{transform:scale(1)}40%{transform:scale(1.02)}}
 
-  .arrow{position:absolute;top:50%;transform:translateY(-50%);width:54px;height:90px;border:none;border-radius:24px;
-    background:rgba(255,255,255,.75);font-size:30px;color:#4A3B32;cursor:pointer;display:grid;place-items:center;
+  .arrow{position:absolute;top:50%;transform:translateY(-50%);width:54px;height:90px;border:none;border-radius:24px;padding:0;
+    background:rgba(255,255,255,.75);font-size:30px;line-height:1;color:#4A3B32;cursor:pointer;
+    display:grid;place-items:center;-webkit-transform:translateY(-50%);
     box-shadow:0 4px 14px rgba(74,59,50,.12);transition:transform .12s}
   .arrow:active{transform:translateY(-50%) scale(.92)}
   .arrow.l{left:0}.arrow.r{right:0}
 
-  #palette{flex:0 0 auto;display:grid;grid-template-columns:repeat(10,1fr);
-    gap:min(1.1vw,12px);padding:20px max(16px,2vw) 6px;max-width:880px;margin:0 auto;width:100%}
-  .col{width:100%;max-width:70px;aspect-ratio:1;justify-self:center;border-radius:50%;border:4px solid #fff;cursor:pointer;
+  /* Bảng màu: kích thước px cố định để iPad/Safari cũ không làm tròn về 0.
+     Máy mới dùng aspect-ratio + % để tự co giãn 5-10 ô mỗi hàng. */
+  #palette{flex:0 0 auto;display:block;padding:20px 16px 6px;max-width:880px;margin:0 auto;width:100%;text-align:center}
+  .col{display:inline-block;width:64px;height:64px;margin:0 3px 10px;padding:0;vertical-align:top;border-radius:50%;border:4px solid #fff;cursor:pointer;
     box-shadow:0 5px 0 rgba(74,59,50,.14),0 10px 18px rgba(74,59,50,.12);transition:transform .14s,box-shadow .14s}
+  @media (max-width:520px){.col{width:34px;height:34px;margin:0 1px 8px;border-width:3px}}
+  @media (max-height:640px){.col{width:44px;height:44px;margin:0 2px 6px}}
+  @supports (aspect-ratio:1){
+    #palette{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+    .col{width:70px;height:70px;max-width:70px;margin:0 3px 12px}
+    @media (max-width:800px){.col{width:52px;height:52px;margin:0 2px 10px}}
+    @media (max-width:520px){.col{width:calc(20% - 6px);height:auto;aspect-ratio:1;margin:0 2px 8px}}
+    @media (max-height:640px){.col{width:40px;height:40px;margin:0 2px 6px}}
+  }
   .col:active{transform:scale(.9)}
   .col.on{transform:scale(1.16);box-shadow:0 0 0 5px #FFD93D,0 10px 20px rgba(74,59,50,.22)}
 
-  #splash{position:fixed;inset:0;z-index:50;display:grid;place-items:center;
+  #splash{position:fixed;top:0;right:0;bottom:0;left:0;z-index:50;display:grid;place-items:center;
     background:linear-gradient(170deg,#FFF3C4,#FFE0E9 45%,#D8F0FF);transition:opacity .45s}
   #splash.hide{opacity:0;pointer-events:none}
   #splash .card{display:grid;place-items:center;gap:24px;text-align:center}
-  #splash h1{margin:0;font-size:clamp(34px,7vw,62px);letter-spacing:1px}
-  #splash .pal{display:flex;gap:12px}
+  #splash h1{margin:0;font-size:44px;letter-spacing:1px}
+  @media (min-width:600px){#splash h1{font-size:58px}}
+  #splash .pal{display:flex}
+  #splash .pal i + i{margin-left:12px}
   #splash .pal i{width:26px;height:26px;border-radius:50%;display:block;animation:bounce 1.6s ease-in-out infinite}
   #splash .pal i:nth-child(2){animation-delay:.1s}#splash .pal i:nth-child(3){animation-delay:.2s}
   #splash .pal i:nth-child(4){animation-delay:.3s}#splash .pal i:nth-child(5){animation-delay:.4s}
@@ -86,7 +102,7 @@
     animation:spark .55s ease-out forwards}
   @keyframes spark{0%{transform:translate(-50%,-50%) scale(.3);opacity:.95}
     100%{transform:translate(-50%,-50%) scale(4.2);opacity:0}}
-  #loading{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:#FFF3C4;font-size:44px;transition:opacity .3s}
+  #loading{position:fixed;top:0;right:0;bottom:0;left:0;z-index:60;display:grid;place-items:center;background:#FFF3C4;font-size:44px;transition:opacity .3s}
   #loading.hide{opacity:0;pointer-events:none}
 </style>
 </head>
@@ -97,18 +113,18 @@
 
 <div id="app">
   <header id="hud">
-    <button id="music" class="rnd" aria-label="Nhạc">🎵</button>
+    <button id="music" class="rnd" aria-label="Nhạc"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4A3B32" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17V5l11-2v12"/><circle cx="6.5" cy="17.5" r="2.6"/><circle cx="17.5" cy="15" r="2.6"/></svg></button>
     <div id="title">Đang tải…</div>
     <div id="tools">
-      <button id="wand" class="rnd" aria-label="Tô hết">🪄</button>
-      <button id="reset" class="rnd" aria-label="Tô lại">🧽</button>
+      <button id="wand" class="rnd" aria-label="Tô hết"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4A3B32" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 19.5 15 9"/><circle cx="17.6" cy="6.4" r="1.7" fill="#FFD93D" stroke="none"/><circle cx="20.6" cy="10.2" r="1.1" fill="#FF8A3D" stroke="none"/><circle cx="14" cy="4.4" r="1.1" fill="#FF7EB6" stroke="none"/></svg></button>
+      <button id="reset" class="rnd" aria-label="Tô lại"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4A3B32" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 3.6v5.2h-5.2"/></svg></button>
     </div>
   </header>
   <nav id="themes"></nav>
   <main id="stage">
-    <button class="arrow l" id="prev" aria-label="Tranh trước">‹</button>
+    <button class="arrow l" id="prev" aria-label="Tranh trước"><svg width="26" height="52" viewBox="0 0 24 48" fill="none" stroke="#4A3B32" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8 7 24l10 16"/></svg></button>
     <div id="wrap"><canvas id="cv" width="860" height="860"></canvas></div>
-    <button class="arrow r" id="next" aria-label="Tranh sau">›</button>
+    <button class="arrow r" id="next" aria-label="Tranh sau"><svg width="26" height="52" viewBox="0 0 24 48" fill="none" stroke="#4A3B32" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8l10 16L7 40"/></svg></button>
   </main>
   <footer id="palette"></footer>
 </div>
@@ -119,9 +135,10 @@
   <div class="card">
     <div class="pal"><i style="background:#FF4D4D"></i><i style="background:#FF8A3D"></i><i style="background:#FFD93D"></i><i style="background:#6BCB3D"></i><i style="background:#4D9BFF"></i></div>
     <h1>Bé Tô Màu</h1>
-    <button id="play" aria-label="Bắt đầu">▶</button>
+    <button id="play" aria-label="Bắt đầu"><svg width="70" height="70" viewBox="0 0 24 24" fill="#FF8A3D"><path d="M7 4.5v15a1 1 0 0 0 1.5.87l12-7.5a1 1 0 0 0 0-1.74l-12-7.5A1 1 0 0 0 7 4.5z"/></svg></button>
   </div>
 </div>
+<audio id="prime" playsinline preload="auto" src="data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg"></audio>
 
 <script>
 (() => {
@@ -169,11 +186,48 @@
   };
 
   /* ---------------- âm thanh ---------------- */
+  /* Một “master gain” phẳng (KHÔNG dùng DynamicsCompressor: một số Safari iPad đời cũ
+     gắn ivar của DynamicsCompressorNode bằng khe 1 byte → ghi đè con trỏ heap, vỡ âm thanh).
+     Tạo trước để giữ tham chiếu mạnh, tránh bị GC thu hồi làm mất tiếng. */
+  let MASTER = null;
   function ac(){
-    if (!S.ac) S.ac = new (window.AudioContext || window.webkitAudioContext)();
-    if (S.ac.state === 'suspended') S.ac.resume();
+    if (!S.ac){
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      S.ac = new AC();
+      MASTER = S.ac.createGain();
+      MASTER.gain.value = 0.9;
+      MASTER.connect(S.ac.destination);
+    }
+    if (S.ac.state === 'suspended') { try{ S.ac.resume(); }catch(e){} }
     return S.ac;
   }
+  function out(){ return MASTER || (ac() && ac().destination); }
+
+  /* iOS/iPadOS cũ: âm thanh chỉ mở khoá trong một cử chỉ thật (touchend),
+     và WebAudio bị treo khi app vào nền → phải resume lại khi quay lại. */
+  let unlocked = false;
+  function unlock(){
+    const c = ac(); if (!c) return;
+    try{
+      const b = c.createBuffer(1, 1, 22050);
+      const s = c.createBufferSource(); s.buffer = b; s.connect(out()); s.start(0);
+      c.resume();
+      if (unlocked) return;
+      unlocked = true;
+    }catch(e){}
+    if (!unlocked || !S.music) return;
+    if (!MUS.timer) musicOn();
+    setTimeout(() => { if (S.music && !MUS.timer) musicOn(); }, 400);
+  }
+  document.addEventListener('touchend', unlock, { passive: true });
+  document.addEventListener('touchend', primeSpeech, { passive: true });
+  document.addEventListener('click', unlock);
+  document.addEventListener('pointerdown', unlock, { passive: true });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;
+    unlock();
+  });
   function env(g, when, vol, a, d){
     g.gain.setValueAtTime(0, when);
     g.gain.linearRampToValueAtTime(vol, when + a);
@@ -185,7 +239,7 @@
       const o = c.createOscillator(), g = c.createGain();
       o.type = 'sine'; o.frequency.value = f * h;
       env(g, when, vol / (k * 2.4 + 1), 0.006, dur * (k ? 0.45 : 1));
-      o.connect(g).connect(c.destination);
+      o.connect(g).connect(out());
       o.start(when); o.stop(when + dur + 0.08);
     });
   }
@@ -196,7 +250,7 @@
     f1.frequency.setValueAtTime(3400, when);
     f1.frequency.exponentialRampToValueAtTime(700, when + dur);
     env(g, when, vol, 0.004, dur);
-    o.connect(f1).connect(g).connect(c.destination);
+    o.connect(f1).connect(g).connect(out());
     o.start(when); o.stop(when + dur + 0.05);
   }
   function bass(f, when, dur, vol){
@@ -204,7 +258,7 @@
     o.type = 'sine'; o.frequency.value = f;
     o2.type = 'triangle'; o2.frequency.value = f * 2;
     env(g, when, vol, 0.008, dur);
-    o.connect(g); o2.connect(g); g.connect(c.destination);
+    o.connect(g); o2.connect(g); g.connect(out());
     o.start(when); o2.start(when); o.stop(when + dur + 0.05); o2.stop(when + dur + 0.05);
   }
   function kick(when){
@@ -213,7 +267,7 @@
     o.frequency.setValueAtTime(135, when);
     o.frequency.exponentialRampToValueAtTime(46, when + 0.11);
     env(g, when, 0.16, 0.004, 0.14);
-    o.connect(g).connect(c.destination);
+    o.connect(g).connect(out());
     o.start(when); o.stop(when + 0.2);
   }
   function hats(when, vol){
@@ -223,7 +277,7 @@
     const src = c.createBufferSource(); src.buffer = b;
     const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 7200;
     const g = c.createGain(); g.gain.value = vol;
-    src.connect(hp).connect(g).connect(c.destination);
+    src.connect(hp).connect(g).connect(out());
     src.start(when);
   }
   function shaker(when, vol){
@@ -233,7 +287,7 @@
     const src = c.createBufferSource(); src.buffer = b;
     const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 5200; bp.Q.value = 0.9;
     const g = c.createGain(); g.gain.value = vol;
-    src.connect(bp).connect(g).connect(c.destination);
+    src.connect(bp).connect(g).connect(out());
     src.start(when);
   }
 
@@ -341,7 +395,7 @@
       f.frequency.exponentialRampToValueAtTime(4200, when + 0.34);
       f.Q.value = 1.6;
       const g = c.createGain(); g.gain.value = 0.16;
-      src.connect(f).connect(g).connect(c.destination); src.start(when);
+      src.connect(f).connect(g).connect(out()); src.start(when);
     },
     win(when){
       [0,4,7,12,16,19].forEach((s,i) =>
@@ -350,6 +404,139 @@
   };
   function play(name){ if (!S.sound) return; try{ sfx[name](ac().currentTime); }catch(e){} }
 
+  /* ---- Ăn mừng khi hoàn thành tranh: vỗ tay + reo hò + tiếng “yeah” kéo dài ----
+     Mọi thứ đều tổng hợp bằng WebAudio (không cần file mp3) nên chạy được cả trên
+     Safari iPad đời cũ; mỗi lần hoàn thành chọn ngẫu nhiên một tổ hợp cho đa dạng. */
+  function noise(c, dur){
+    const len = Math.max(1, Math.floor(c.sampleRate * dur));
+    const b = c.createBuffer(1, len, c.sampleRate);
+    const d = b.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    return b;
+  }
+
+  /* vỗ tay: hàng trăm tiếng “bốp” ngẫu nhiên, càng lúc càng dày rồi tắt dần */
+  function applause(when, dur){
+    const c = ac(); if (!c) return;
+    const buf = noise(c, 0.09);
+    const n = Math.floor(dur * 24);
+    for (let i = 0; i < n; i++){
+      const at = when + Math.pow(i / n, 0.9) * dur * 0.92 + Math.random() * 0.03;
+      const v = (0.05 + Math.random() * 0.07) * (1 - i / n * 0.85);
+      const src = c.createBufferSource(); src.buffer = buf;
+      src.playbackRate.value = 0.8 + Math.random() * 0.7;
+      const bp = c.createBiquadFilter(); bp.type = 'bandpass';
+      bp.frequency.value = 1100 + Math.random() * 1400; bp.Q.value = 1.1;
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.exponentialRampToValueAtTime(v, at + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + 0.07 + Math.random() * 0.05);
+      src.connect(bp).connect(g).connect(out());
+      src.start(at);
+    }
+  }
+
+  /* tiếng đám đông “ồ-ố” phía sau: dải nhiễu hẹp trượt lên rồi tắt */
+  function crowd(when, dur){
+    const c = ac(); if (!c) return;
+    const src = c.createBufferSource(); src.buffer = noise(c, dur); src.loop = true;
+    const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.7;
+    bp.frequency.setValueAtTime(700, when);
+    bp.frequency.exponentialRampToValueAtTime(1600, when + dur * 0.35);
+    bp.frequency.exponentialRampToValueAtTime(800, when + dur);
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, when);
+    g.gain.exponentialRampToValueAtTime(0.07, when + dur * 0.3);
+    g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+    src.connect(bp).connect(g).connect(out());
+    src.start(when); src.stop(when + dur + 0.05);
+  }
+
+  /* huýt sáo “tuýt-tuýt” */
+  function whistle(when){
+    const c = ac(); if (!c) return;
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = 'sine';
+    const f = 1500 + Math.random() * 500;
+    o.frequency.setValueAtTime(f, when);
+    o.frequency.exponentialRampToValueAtTime(f * 1.6, when + 0.12);
+    o.frequency.exponentialRampToValueAtTime(f * 0.9, when + 0.3);
+    const lfo = c.createOscillator(), lg = c.createGain();
+    lfo.frequency.value = 18; lg.gain.value = 40;
+    lfo.connect(lg).connect(o.frequency);
+    g.gain.setValueAtTime(0.0001, when);
+    g.gain.exponentialRampToValueAtTime(0.035, when + 0.05);
+    g.gain.exponentialRampToValueAtTime(0.0001, when + 0.34);
+    o.connect(g).connect(out());
+    o.start(when); lfo.start(when); o.stop(when + 0.36); lfo.stop(when + 0.36);
+  }
+
+  /* tiếng reo tổng hợp: hai formant trượt lên, nghe như “yeeee-ah” */
+  function shout(when, vol){
+    const c = ac(); if (!c) return;
+    const dur = 1.2;
+    const f1 = c.createBiquadFilter(), f2 = c.createBiquadFilter();
+    f1.type = f2.type = 'bandpass'; f1.Q.value = 6; f2.Q.value = 8;
+    f1.frequency.setValueAtTime(420, when);
+    f1.frequency.exponentialRampToValueAtTime(950, when + 0.5);
+    f2.frequency.setValueAtTime(1400, when);
+    f2.frequency.exponentialRampToValueAtTime(2300, when + 0.5);
+    const o = c.createOscillator(); o.type = 'sawtooth';
+    o.frequency.setValueAtTime(190, when);
+    o.frequency.exponentialRampToValueAtTime(330, when + 0.55);
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, when);
+    g.gain.exponentialRampToValueAtTime(vol, when + 0.08);
+    g.gain.setValueAtTime(vol, when + 0.7);
+    g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+    o.connect(f1); o.connect(f2); f1.connect(g); f2.connect(g); g.connect(out());
+    o.start(when); o.stop(when + dur);
+  }
+
+  const CHEERS = ['Yeahhhhhh!', 'Hooray!', 'Yay!', 'Woohoo!', 'Bravo!', 'Tuyệt vời!', 'Giỏi quá!'];
+  let speechReady = false;
+  function primeSpeech(){
+    if (speechReady || !window.speechSynthesis) return;
+    try{
+      const u = new SpeechSynthesisUtterance('a');
+      u.volume = 0; u.rate = 2; speechSynthesis.speak(u);
+      speechReady = true;
+    }catch(e){}
+  }
+
+  function party(){
+    if (!S.sound) return;
+    const c = ac(); if (!c) return;
+    const t0 = c.currentTime;
+    const pick = Math.floor(Math.random() * CHEERS.length);
+    let spoke = false;
+
+    play('win');
+
+    /* tổ hợp ngẫu nhiên: vỗ tay chắc chắn có, thêm đám đông / huýt sáo / reo */
+    applause(t0 + 0.15, 2.4);
+    if (Math.random() < 0.75) crowd(t0 + 0.15, 2.0);
+    if (Math.random() < 0.5) shout(t0 + 1.2, 0.07);
+    if (Math.random() < 0.45) setTimeout(() => { try{ whistle(ac().currentTime + 0.05); }catch(e){} }, 500 + Math.random() * 800);
+
+    /* giọng đọc “Yeahhhhhh!” / “Hooray!” — kéo dài bằng cách viết nguyên âm dài */
+    try{
+      if (window.speechSynthesis && speechSynthesis.speak){
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(CHEERS[pick]);
+        u.lang = /[^\x00-\x7F]/.test(CHEERS[pick]) ? 'vi-VN' : 'en-US';
+        u.pitch = 1.6 + Math.random() * 0.3;
+        u.rate = 0.8;
+        u.volume = 1;
+        speechSynthesis.speak(u);
+        spoke = true;
+      }
+    }catch(e){}
+
+    /* luôn kèm tiếng reo tổng hợp: máy không có giọng đọc vẫn có “yeah” */
+    shout(t0 + (spoke ? 0.1 : 0), spoke ? 0.02 : 0.10);
+    if (Math.random() < 0.5) shout(t0 + 1.0, spoke ? 0.018 : 0.06);
+  }
   /* ---------------- tải hình ---------------- */
   function svgToImage(str){
     return new Promise((res, rej) => {
@@ -527,8 +714,8 @@
   }
 
   function celebrate(){
-    play('win');
-    toast('Tuyệt vời! 🎉');
+    party();
+    toast('Yeahhhhhh! 🎉');
     cv.classList.remove('done'); void cv.offsetWidth; cv.classList.add('done');
     for (let i = 0; i < 42; i++){
       const c = document.createElement('div');
@@ -608,12 +795,18 @@
   }
 
   /* ---------------- UI ---------------- */
+  /* iOS < 13 không có Pointer Events: gắn touchstart làm phương án dự phòng */
+  const press = (el, fn) => {
+    if (window.PointerEvent) el.addEventListener('pointerdown', e => { e.preventDefault(); fn(e); });
+    else el.addEventListener('touchstart', e => { if (e.cancelable) e.preventDefault(); fn(e); }, { passive: false });
+  };
+
   THEMES.forEach((th, k) => {
     const b = document.createElement('button');
     b.className = 'theme';
     b.innerHTML = `<span class="em">${th.em}</span><span class="nm">${th.name}</span>`;
     b.setAttribute('aria-label', th.name);
-    b.addEventListener('pointerdown', e => { e.preventDefault(); pickTheme(k); });
+    press(b, () => pickTheme(k));
     $('#themes').appendChild(b);
   });
 
@@ -624,8 +817,7 @@
     b.style.background = c;
     b.setAttribute('aria-label', 'Màu ' + (k + 1));
     if (c === '#FFFFFF') b.style.boxShadow = '0 5px 0 rgba(74,59,50,.14),0 10px 18px rgba(74,59,50,.12),inset 0 0 0 2px #eee';
-    b.addEventListener('pointerdown', e => {
-      e.preventDefault();
+    press(b, () => {
       S.color = k;
       document.querySelectorAll('.col').forEach(x => x.classList.toggle('on', x === b));
       play('tap');
@@ -656,37 +848,62 @@
   $('#music').addEventListener('click', () => {
     S.music = !S.music;
     $('#music').classList.toggle('off', !S.music);
-    $('#music').textContent = S.music ? '🎵' : '🔇';
-    if (S.music) musicOn(); else musicOff();
+    $('#music').innerHTML = S.music ? ICONS.music : ICONS.mute;
+    if (S.music && !MUS.timer) musicOn(); else musicOff();
     play('tap');
   });
 
+  const ICONS = {
+    music: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4A3B32" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17V5l11-2v12"/><circle cx="6.5" cy="17.5" r="2.6"/><circle cx="17.5" cy="15" r="2.6"/></svg>',
+    mute:  '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4A3B32" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17V5l11-2v12"/><circle cx="6.5" cy="17.5" r="2.6"/><circle cx="17.5" cy="15" r="2.6"/><path d="M3 3l18 18"/></svg>'
+  };
+
   /* vuốt để đổi tranh (bắt đầu ngoài canvas) */
-  stage.addEventListener('pointerdown', e => {
-    if (e.target.closest('button') || e.target === cv) return;
-    sx = e.clientX; sy = e.clientY; sw = true;
-  });
-  stage.addEventListener('pointerup', e => {
-    if (!sw) return; sw = false;
-    const dx = e.clientX - sx, dy = e.clientY - sy;
-    if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
-  });
+  /* iOS < 13 không có Pointer Events → dùng chạm thường */
+  const HAS_POINTER = !!window.PointerEvent;
+  if (!HAS_POINTER){
+    const T = e => (e.changedTouches && e.changedTouches[0]) || e;
+    stage.addEventListener('touchstart', e => {
+      if (e.target.closest && e.target.closest('button')) return;
+      if (e.target === cv) return;
+      const t = T(e); sx = t.clientX; sy = t.clientY; sw = true;
+    }, { passive: true });
+    stage.addEventListener('touchend', e => {
+      if (!sw) return; sw = false;
+      const t = T(e), dx = t.clientX - sx, dy = t.clientY - sy;
+      if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
+    }, { passive: true });
+    cv.addEventListener('touchstart', e => { e.preventDefault(); onDown(T(e)); }, { passive: false });
+  } else {
+    stage.addEventListener('pointerdown', e => {
+      if (e.target.closest('button') || e.target === cv) return;
+      sx = e.clientX; sy = e.clientY; sw = true;
+    });
+    stage.addEventListener('pointerup', e => {
+      if (!sw) return; sw = false;
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
+    });
+  }
 
   /* ---------------- khởi động ---------------- */
-  async function start(){
+  function start(){
+    /* mở khoá cả WebAudio lẫn thẻ <audio> ngay trong cử chỉ chạm:
+       iOS cũ chỉ cấp quyền phát âm thanh cho phần tử đã được play() trong gesture */
     ac();
+    const pr = $('#prime');
+    if (pr){ try{ pr.volume = 0; const p = pr.play(); if (p && p.catch) p.catch(() => {}); }catch(e){} }
+    unlock();
     $('#splash').classList.add('hide');
-    musicOn();
-    try { if (navigator.wakeLock) await navigator.wakeLock.request('screen'); } catch(e){}
-    show();
-    pickTheme(0);
+    try { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {}); } catch(e){}
+    if (S.music && !MUS.timer) musicOn();
   }
   $('#play').addEventListener('click', start);
   fitCanvas();
 
   /* tải sẵn tranh đầu tiên khi mở trang */
   fitCanvas();
-  show().then(() => document.querySelector('.theme')?.classList.add('on'));
+  show().then(() => { const b = document.querySelector('.theme'); if (b) b.classList.add('on'); });
   document.addEventListener('gesturestart', e => e.preventDefault());
   document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
 })();
