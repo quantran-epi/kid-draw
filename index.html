@@ -407,7 +407,7 @@
     play('swish');
     paintable().filter(p => p.dataset.done !== '1').forEach((el,i)=> setTimeout(()=>{
       el.dataset.done = '1';
-      spread(el, COLORS[Math.floor(Math.random()*COLORS.length)]);
+      spread(el, COLORS[Math.floor(Math.random()*(COLORS.length-1))]);
       el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
       if (i % 2 === 0 && state.sound) try{ sfx.plop(ac().currentTime); }catch(e){}
     }, i*90));
