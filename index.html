@@ -19,7 +19,7 @@
   @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-28px)}}
   #app{position:fixed;inset:0;display:flex;flex-direction:column;
     padding:calc(6px + env(safe-area-inset-top)) 0 calc(4px + env(safe-area-inset-bottom))}
-  #hud{height:54px;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:0 18px;gap:10px}
+  #hud{height:56px;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:0 20px;gap:10px}
   .rnd{background:#fff;border:none;border-radius:999px;display:grid;place-items:center;cursor:pointer;
     box-shadow:0 4px 0 rgba(74,59,50,.16),0 10px 22px rgba(74,59,50,.14);transition:transform .12s}
   .rnd:active{transform:scale(.92)}
@@ -29,7 +29,7 @@
   #tools button{width:52px;height:52px;font-size:24px}
   #title{font-size:17px;font-weight:800;opacity:.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:38vw}
 
-  #themes{flex:0 0 auto;display:flex;justify-content:center;gap:8px;padding:2px 10px 4px;overflow-x:auto;scrollbar-width:none}
+  #themes{flex:0 0 auto;display:flex;justify-content:center;gap:10px;padding:6px 14px 22px;overflow-x:auto;scrollbar-width:none}
   #themes::-webkit-scrollbar{display:none}
   .theme{display:flex;align-items:center;gap:7px;border:none;cursor:pointer;flex:0 0 auto;
     padding:8px 15px;border-radius:999px;background:rgba(255,255,255,.6);
@@ -41,7 +41,7 @@
   .theme .nm{display:none}
   @media (min-width:840px){.theme .nm{display:inline}}
 
-  #stage{flex:1 1 auto;position:relative;min-height:0;display:grid;place-items:center;padding:0 58px}
+  #stage{flex:1 1 auto;position:relative;min-height:0;display:grid;place-items:center;padding:10px 62px 12px}
   #wrap{position:relative;display:grid;place-items:center}
   #cv{display:block;border-radius:26px;background:#fff;
     box-shadow:0 12px 34px rgba(74,59,50,.16),0 0 0 6px rgba(255,255,255,.75)}
@@ -55,7 +55,7 @@
   .arrow.l{left:0}.arrow.r{right:0}
 
   #palette{flex:0 0 auto;display:grid;grid-template-columns:repeat(10,1fr);
-    gap:min(1.1vw,12px);padding:8px max(16px,2vw) 4px;max-width:880px;margin:0 auto;width:100%}
+    gap:min(1.1vw,12px);padding:20px max(16px,2vw) 6px;max-width:880px;margin:0 auto;width:100%}
   .col{width:100%;max-width:70px;aspect-ratio:1;justify-self:center;border-radius:50%;border:4px solid #fff;cursor:pointer;
     box-shadow:0 5px 0 rgba(74,59,50,.14),0 10px 18px rgba(74,59,50,.12);transition:transform .14s,box-shadow .14s}
   .col:active{transform:scale(.9)}
@@ -131,23 +131,23 @@
   /* Chủ đề: đơn giản → chi tiết */
   const THEMES = [
     { em:'🐾', name:'Động vật', items:[
-      ['sleeping_cat','Mèo ngủ'],['cartoon_frog','Ếch con'],['kawaii_unicorn_cloud','Kỳ lân'],['alpaca','Lạc đà llama'],
-      ['dove','Bồ câu'],['donkey','Lừa con'],['cute_cow','Bò sữa'],['cute_horse','Ngựa con'],['camel','Lạc đà'],['owl','Cú mèo']
+      ['sleeping_cat','Mèo ngủ'],['cartoon_frog','Ếch con'],['e_is_for_egg','Chú trứng'],['b_is_for_bird','Chim nhỏ'],
+      ['alpaca','Lạc đà len'],['jellyfish','Sứa biển'],['octopus','Bạch tuộc'],['cute_butterfly','Bướm xinh'],
+      ['cute_cow','Bò sữa'],['bunny_and_eggs','Thỏ & trứng'],['two_easter_bunnies','Hai bạn thỏ'],['ladybug_on_leaf','Bọ rùa'],
+      ['hummingbird','Chim ruồi'],['owl','Cú mèo']
     ]},
     { em:'🍎', name:'Đồ ăn', items:[
-      ['bitten_apple','Táo cắn'],['easter_egg','Trứng Phục sinh'],['pumpkin','Bí ngô'],['d_is_for_donut','Bánh donut'],
-      ['c_is_for_cake','Bánh kem'],['juice_and_cake','Nước & bánh'],['grape','Chùm nho']
-    ]},
-    { em:'🌊', name:'Đại dương', items:[
-      ['shark_jaws','Cá mập'],['jellyfish','Sứa biển'],['octopus','Bạch tuộc'],['fishing_fish','Cá câu']
+      ['bitten_apple','Táo ngon'],['easter_egg','Trứng hoa'],['pumpkin','Bí ngô'],['gingerbread_man','Bánh gừng'],
+      ['d_is_for_donut','Bánh donut'],['c_is_for_cake','Bánh kem'],['grape','Chùm nho']
     ]},
     { em:'🌸', name:'Thiên nhiên', items:[
-      ['snowman','Người tuyết'],['trees','Rừng cây'],['spring_flowers','Vườn hoa'],['poppies_coloring_page','Hoa anh túc'],['sun_mandala_2','Mặt trời']
+      ['snowman','Người tuyết'],['easter_basket','Giỏ trứng'],['summer_beach','Bãi biển'],['spring_rain','Mưa xuân'],['spring_flowers','Vườn hoa']
     ]},
     { em:'👑', name:'Bé & bạn', items:[
-      ['boy_surfer','Bé lướt sóng'],['chibi_princess','Công chúa'],['knight_on_horse','Hiệp sĩ'],['little_pony','Ngựa Pony'],['a_is_for_airplane','Máy bay']
+      ['a_is_for_airplane','Máy bay'],['little_pony','Ngựa Pony'],['chibi_princess','Công chúa']
     ]}
   ];
+
 
   const $ = s => document.querySelector(s);
   const cv = $('#cv'), ctx = cv.getContext('2d', { willReadFrequently: true });
@@ -156,7 +156,7 @@
   /* canvas luôn vuông vừa khung */
   const stage = $('#stage');
   function fitCanvas(){
-    const w = Math.min(stage.clientWidth - 124, stage.clientHeight - 8);
+    const w = Math.min(stage.clientWidth - 130, stage.clientHeight - 18);
     const s = Math.max(240, Math.floor(w));
     cv.style.width = cv.style.height = s + 'px';
   }
@@ -378,12 +378,48 @@
     return txt;
   }
 
-  async function buildArt(key){
-    const img = await svgToImage(await getSvg(key));
+  /* vẽ SVG rồi cắt sát hình để tranh lấp đầy khung */
+  function drawFitted(img){
+    const T = 1200;
+    const tmp = document.createElement('canvas');
+    tmp.width = tmp.height = T;
+    const tc = tmp.getContext('2d', { willReadFrequently: true });
+    tc.fillStyle = '#fff'; tc.fillRect(0, 0, T, T);
+    const ar = (img.width || 1) / (img.height || 1);
+    let dw = T, dh = T, dx = 0, dy = 0;
+    if (ar > 1){ dh = T / ar; dy = (T - dh) / 2; } else { dw = T * ar; dx = (T - dw) / 2; }
+    tc.drawImage(img, dx, dy, dw, dh);
+
+    const d = tc.getImageData(0, 0, T, T).data;
+    let x0 = T, y0 = T, x1 = 0, y1 = 0;
+    for (let y = 0; y < T; y++){
+      for (let x = 0; x < T; x++){
+        const i = (y*T + x) * 4;
+        if (d[i] + d[i+1] + d[i+2] < 690){
+          if (x < x0) x0 = x; if (x > x1) x1 = x;
+          if (y < y0) y0 = y; if (y > y1) y1 = y;
+        }
+      }
+    }
+    let cx0 = 0, cy0 = 0, cw = T, ch = T;
+    if (x1 > x0 && y1 > y0){
+      const pad = Math.max(x1-x0, y1-y0) * 0.04;
+      x0 -= pad; y0 -= pad; x1 += pad; y1 += pad;
+      cw = x1 - x0; ch = y1 - y0;
+      const side = Math.max(cw, ch);
+      cx0 = x0 - (side - cw) / 2;
+      cy0 = y0 - (side - ch) / 2;
+      cw = ch = side;
+    }
     ctx.setTransform(1,0,0,1,0,0);
     ctx.fillStyle = '#fff';
-    ctx.fillRect(0,0,SIZE,SIZE);
-    ctx.drawImage(img, 0, 0, SIZE, SIZE);
+    ctx.fillRect(0, 0, SIZE, SIZE);
+    ctx.drawImage(tmp, cx0, cy0, cw, ch, 0, 0, SIZE, SIZE);
+  }
+
+  async function buildArt(key){
+    const img = await svgToImage(await getSvg(key));
+    drawFitted(img);
 
     baseData = ctx.getImageData(0,0,SIZE,SIZE);
     workData = new ImageData(new Uint8ClampedArray(baseData.data), SIZE, SIZE);
@@ -424,9 +460,9 @@
       regions.push(reg);
     }
     /* bỏ vùng chạm mép ngoài và vùng quá nhỏ */
+    /* tô được: bỏ nền ngoài (chạm mép & to) và các chấm li ti */
     regions.forEach(r => {
-      const ok = !r.edge && r.size > 140;
-      r.paint = ok;
+      r.paint = r.size > 60 && !(r.edge && r.size > N * 0.03);
     });
     S.total = regions.filter(r => r.paint).length;
     S.filled = new Set();
