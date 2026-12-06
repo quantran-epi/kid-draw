@@ -4,9 +4,12 @@ Game tô màu cho bé từ 2 tuổi — chơi trên iPad.
 
 **Chơi:** https://quantran-epi.github.io/kid-draw/
 
-- 3 chủ đề (Động vật, Xe cộ, Thiên nhiên), 12 tranh từ đơn giản đến nhiều chi tiết
-- Chạm vào một phần là tô, màu lan toả từ tâm phần đó, có hiệu ứng pop + âm thanh
-- Bảng 10 màu to, nút 🪄 tô hết, 🧽 tô lại, nhạc nền nhẹ bật/tắt được
-- Vuốt ngang hoặc bấm mũi tên để đổi tranh; khung hình khoá chống cuộn/zoom trên iPad
+- 5 chủ đề (Động vật, Đồ ăn, Đại dương, Thiên nhiên, Bé & bạn), 31 tranh xếp **đơn giản → nhiều chi tiết**
+- Chạm vào một mảng là tô, màu **lan toả** từ điểm chạm ra khắp mảng, có âm thanh + rung
+- Bảng 10 màu to, 🪄 tô hết, 🧽 tô lại, nhạc nền 3 bài (marimba/pluck/trống nhẹ) luân phiên
+- Vuốt hoặc bấm mũi tên để đổi tranh; khoá zoom/cuộn trên iPad
 
-Một file `index.html` duy nhất, không phụ thuộc thư viện ngoài.
+Kỹ thuật: flood-fill theo vùng trên canvas (dùng được hình line-art chi tiết),
+âm thanh tổng hợp bằng WebAudio (không cần file mp3).
+
+Hình vẽ: xem [CREDITS.md](CREDITS.md) (CC BY-SA 4.0).

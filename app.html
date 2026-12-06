@@ -1,0 +1,659 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#FFE9A8">
+<title>Bé Tô Màu</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='38' cy='40' r='22' fill='%23FF4D4D'/%3E%3Ccircle cx='64' cy='40' r='22' fill='%234D9BFF' opacity='.85'/%3E%3Ccircle cx='38' cy='66' r='22' fill='%23FFD93D' opacity='.9'/%3E%3Ccircle cx='64' cy='66' r='22' fill='%236BCB3D' opacity='.85'/%3E%3C/svg%3E">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0;overflow:hidden;position:fixed;inset:0;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+    touch-action:none;overscroll-behavior:none;
+    font-family:ui-rounded,"SF Pro Rounded","Nunito",system-ui,-apple-system,sans-serif;
+    background:linear-gradient(170deg,#FFF3C4 0%,#FFE0E9 42%,#D8F0FF 100%);color:#4A3B32}
+  .blob{position:fixed;border-radius:50%;pointer-events:none;opacity:.4;filter:blur(2px);animation:float 16s ease-in-out infinite}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-28px)}}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column;
+    padding:calc(6px + env(safe-area-inset-top)) 0 calc(4px + env(safe-area-inset-bottom))}
+  #hud{height:54px;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:0 18px;gap:10px}
+  .rnd{background:#fff;border:none;border-radius:999px;display:grid;place-items:center;cursor:pointer;
+    box-shadow:0 4px 0 rgba(74,59,50,.16),0 10px 22px rgba(74,59,50,.14);transition:transform .12s}
+  .rnd:active{transform:scale(.92)}
+  #music{width:52px;height:52px;font-size:23px}
+  #music.off{opacity:.4}
+  #tools{display:flex;gap:10px}
+  #tools button{width:52px;height:52px;font-size:24px}
+  #title{font-size:17px;font-weight:800;opacity:.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:38vw}
+
+  #themes{flex:0 0 auto;display:flex;justify-content:center;gap:8px;padding:2px 10px 4px;overflow-x:auto;scrollbar-width:none}
+  #themes::-webkit-scrollbar{display:none}
+  .theme{display:flex;align-items:center;gap:7px;border:none;cursor:pointer;flex:0 0 auto;
+    padding:8px 15px;border-radius:999px;background:rgba(255,255,255,.6);
+    font:inherit;font-size:17px;font-weight:800;color:#4A3B32;
+    box-shadow:0 3px 0 rgba(74,59,50,.1);transition:transform .14s,background .2s}
+  .theme .em{font-size:23px;line-height:1}
+  .theme:active{transform:scale(.94)}
+  .theme.on{background:#fff;box-shadow:0 0 0 4px #FFD93D,0 6px 16px rgba(74,59,50,.16)}
+  .theme .nm{display:none}
+  @media (min-width:840px){.theme .nm{display:inline}}
+
+  #stage{flex:1 1 auto;position:relative;min-height:0;display:grid;place-items:center;padding:0 58px}
+  #wrap{position:relative;display:grid;place-items:center}
+  #cv{display:block;border-radius:26px;background:#fff;
+    box-shadow:0 12px 34px rgba(74,59,50,.16),0 0 0 6px rgba(255,255,255,.75)}
+  #cv.done{animation:yay .6s ease}
+  @keyframes yay{0%,100%{transform:scale(1)}40%{transform:scale(1.02)}}
+
+  .arrow{position:absolute;top:50%;transform:translateY(-50%);width:54px;height:90px;border:none;border-radius:24px;
+    background:rgba(255,255,255,.75);font-size:30px;color:#4A3B32;cursor:pointer;display:grid;place-items:center;
+    box-shadow:0 4px 14px rgba(74,59,50,.12);transition:transform .12s}
+  .arrow:active{transform:translateY(-50%) scale(.92)}
+  .arrow.l{left:0}.arrow.r{right:0}
+
+  #palette{flex:0 0 auto;display:grid;grid-template-columns:repeat(10,1fr);
+    gap:min(1.1vw,12px);padding:8px max(16px,2vw) 4px;max-width:880px;margin:0 auto;width:100%}
+  .col{width:100%;max-width:70px;aspect-ratio:1;justify-self:center;border-radius:50%;border:4px solid #fff;cursor:pointer;
+    box-shadow:0 5px 0 rgba(74,59,50,.14),0 10px 18px rgba(74,59,50,.12);transition:transform .14s,box-shadow .14s}
+  .col:active{transform:scale(.9)}
+  .col.on{transform:scale(1.16);box-shadow:0 0 0 5px #FFD93D,0 10px 20px rgba(74,59,50,.22)}
+
+  #splash{position:fixed;inset:0;z-index:50;display:grid;place-items:center;
+    background:linear-gradient(170deg,#FFF3C4,#FFE0E9 45%,#D8F0FF);transition:opacity .45s}
+  #splash.hide{opacity:0;pointer-events:none}
+  #splash .card{display:grid;place-items:center;gap:24px;text-align:center}
+  #splash h1{margin:0;font-size:clamp(34px,7vw,62px);letter-spacing:1px}
+  #splash .pal{display:flex;gap:12px}
+  #splash .pal i{width:26px;height:26px;border-radius:50%;display:block;animation:bounce 1.6s ease-in-out infinite}
+  #splash .pal i:nth-child(2){animation-delay:.1s}#splash .pal i:nth-child(3){animation-delay:.2s}
+  #splash .pal i:nth-child(4){animation-delay:.3s}#splash .pal i:nth-child(5){animation-delay:.4s}
+  @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+  #play{width:132px;height:132px;border-radius:50%;border:none;cursor:pointer;background:#fff;
+    font-size:58px;display:grid;place-items:center;color:#FF8A3D;
+    box-shadow:0 8px 0 #FFD93D,0 18px 36px rgba(255,138,61,.32);animation:pulse 2s ease-in-out infinite}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+
+  .conf{position:fixed;width:14px;height:14px;pointer-events:none;z-index:40;animation:fall 1.7s ease-in forwards}
+  @keyframes fall{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--dx),88vh) rotate(720deg);opacity:0}}
+  #toast{position:fixed;left:50%;top:15%;transform:translate(-50%,-20px);z-index:45;background:#fff;
+    padding:14px 30px;border-radius:999px;font-size:26px;font-weight:800;
+    box-shadow:0 10px 30px rgba(74,59,50,.18);opacity:0;transition:.28s;pointer-events:none}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+  .spark{position:fixed;width:16px;height:16px;border-radius:50%;pointer-events:none;z-index:41;
+    animation:spark .55s ease-out forwards}
+  @keyframes spark{0%{transform:translate(-50%,-50%) scale(.3);opacity:.95}
+    100%{transform:translate(-50%,-50%) scale(4.2);opacity:0}}
+  #loading{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:#FFF3C4;font-size:44px;transition:opacity .3s}
+  #loading.hide{opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<div class="blob" style="width:220px;height:220px;background:#FFD93D;left:-70px;top:8%;animation-delay:-3s"></div>
+<div class="blob" style="width:160px;height:160px;background:#7FD8FF;right:-40px;top:22%;animation-delay:-7s"></div>
+<div class="blob" style="width:190px;height:190px;background:#FFA8C9;right:12%;bottom:26%;opacity:.32;animation-delay:-11s"></div>
+
+<div id="app">
+  <header id="hud">
+    <button id="music" class="rnd" aria-label="Nhạc">🎵</button>
+    <div id="title">Đang tải…</div>
+    <div id="tools">
+      <button id="wand" class="rnd" aria-label="Tô hết">🪄</button>
+      <button id="reset" class="rnd" aria-label="Tô lại">🧽</button>
+    </div>
+  </header>
+  <nav id="themes"></nav>
+  <main id="stage">
+    <button class="arrow l" id="prev" aria-label="Tranh trước">‹</button>
+    <div id="wrap"><canvas id="cv" width="860" height="860"></canvas></div>
+    <button class="arrow r" id="next" aria-label="Tranh sau">›</button>
+  </main>
+  <footer id="palette"></footer>
+</div>
+
+<div id="toast">Tuyệt vời! 🎉</div>
+<div id="loading">🎨</div>
+<div id="splash">
+  <div class="card">
+    <div class="pal"><i style="background:#FF4D4D"></i><i style="background:#FF8A3D"></i><i style="background:#FFD93D"></i><i style="background:#6BCB3D"></i><i style="background:#4D9BFF"></i></div>
+    <h1>Bé Tô Màu</h1>
+    <button id="play" aria-label="Bắt đầu">▶</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const COLORS = ['#FF4D4D','#FF8A3D','#FFD93D','#6BCB3D','#3DD6C4','#4D9BFF','#A66CFF','#FF7EB6','#C98A5B','#FFFFFF'];
+  const RGB = COLORS.map(h => [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)]);
+
+  /* Chủ đề: đơn giản → chi tiết */
+  const THEMES = [
+    { em:'🐾', name:'Động vật', items:[
+      ['sleeping_cat','Mèo ngủ'],['cartoon_frog','Ếch con'],['kawaii_unicorn_cloud','Kỳ lân'],['alpaca','Lạc đà llama'],
+      ['dove','Bồ câu'],['donkey','Lừa con'],['cute_cow','Bò sữa'],['cute_horse','Ngựa con'],['camel','Lạc đà'],['owl','Cú mèo']
+    ]},
+    { em:'🍎', name:'Đồ ăn', items:[
+      ['bitten_apple','Táo cắn'],['easter_egg','Trứng Phục sinh'],['pumpkin','Bí ngô'],['d_is_for_donut','Bánh donut'],
+      ['c_is_for_cake','Bánh kem'],['juice_and_cake','Nước & bánh'],['grape','Chùm nho']
+    ]},
+    { em:'🌊', name:'Đại dương', items:[
+      ['shark_jaws','Cá mập'],['jellyfish','Sứa biển'],['octopus','Bạch tuộc'],['fishing_fish','Cá câu']
+    ]},
+    { em:'🌸', name:'Thiên nhiên', items:[
+      ['snowman','Người tuyết'],['trees','Rừng cây'],['spring_flowers','Vườn hoa'],['poppies_coloring_page','Hoa anh túc'],['sun_mandala_2','Mặt trời']
+    ]},
+    { em:'👑', name:'Bé & bạn', items:[
+      ['boy_surfer','Bé lướt sóng'],['chibi_princess','Công chúa'],['knight_on_horse','Hiệp sĩ'],['little_pony','Ngựa Pony'],['a_is_for_airplane','Máy bay']
+    ]}
+  ];
+
+  const $ = s => document.querySelector(s);
+  const cv = $('#cv'), ctx = cv.getContext('2d', { willReadFrequently: true });
+  const SIZE = cv.width, N = SIZE * SIZE;
+
+  /* canvas luôn vuông vừa khung */
+  const stage = $('#stage');
+  function fitCanvas(){
+    const w = Math.min(stage.clientWidth - 124, stage.clientHeight - 8);
+    const s = Math.max(240, Math.floor(w));
+    cv.style.width = cv.style.height = s + 'px';
+  }
+  window.addEventListener('resize', fitCanvas);
+  window.addEventListener('orientationchange', () => setTimeout(fitCanvas, 200));
+
+  const S = {
+    color: 0, t: 0, i: 0, sound: true, music: true, ac: null,
+    img: null, regions: null, filled: new Set(), anim: null, total: 0
+  };
+
+  /* ---------------- âm thanh ---------------- */
+  function ac(){
+    if (!S.ac) S.ac = new (window.AudioContext || window.webkitAudioContext)();
+    if (S.ac.state === 'suspended') S.ac.resume();
+    return S.ac;
+  }
+  function env(g, when, vol, a, d){
+    g.gain.setValueAtTime(0, when);
+    g.gain.linearRampToValueAtTime(vol, when + a);
+    g.gain.exponentialRampToValueAtTime(0.0001, when + a + d);
+  }
+  function marimba(f, when, dur, vol){
+    const c = ac();
+    [1, 2.01, 3.01].forEach((h, k) => {
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = 'sine'; o.frequency.value = f * h;
+      env(g, when, vol / (k * 2.4 + 1), 0.006, dur * (k ? 0.45 : 1));
+      o.connect(g).connect(c.destination);
+      o.start(when); o.stop(when + dur + 0.08);
+    });
+  }
+  function pluck(f, when, dur, vol){
+    const c = ac(), o = c.createOscillator(), g = c.createGain(), f1 = c.createBiquadFilter();
+    o.type = 'sawtooth'; o.frequency.value = f;
+    f1.type = 'lowpass';
+    f1.frequency.setValueAtTime(3400, when);
+    f1.frequency.exponentialRampToValueAtTime(700, when + dur);
+    env(g, when, vol, 0.004, dur);
+    o.connect(f1).connect(g).connect(c.destination);
+    o.start(when); o.stop(when + dur + 0.05);
+  }
+  function bass(f, when, dur, vol){
+    const c = ac(), o = c.createOscillator(), g = c.createGain(), o2 = c.createOscillator();
+    o.type = 'sine'; o.frequency.value = f;
+    o2.type = 'triangle'; o2.frequency.value = f * 2;
+    env(g, when, vol, 0.008, dur);
+    o.connect(g); o2.connect(g); g.connect(c.destination);
+    o.start(when); o2.start(when); o.stop(when + dur + 0.05); o2.stop(when + dur + 0.05);
+  }
+  function kick(when){
+    const c = ac(), o = c.createOscillator(), g = c.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(135, when);
+    o.frequency.exponentialRampToValueAtTime(46, when + 0.11);
+    env(g, when, 0.16, 0.004, 0.14);
+    o.connect(g).connect(c.destination);
+    o.start(when); o.stop(when + 0.2);
+  }
+  function hats(when, vol){
+    const c = ac(), len = Math.floor(c.sampleRate * 0.05);
+    const b = c.createBuffer(1, len, c.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 6);
+    const src = c.createBufferSource(); src.buffer = b;
+    const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 7200;
+    const g = c.createGain(); g.gain.value = vol;
+    src.connect(hp).connect(g).connect(c.destination);
+    src.start(when);
+  }
+  function shaker(when, vol){
+    const c = ac(), len = Math.floor(c.sampleRate * 0.12);
+    const b = c.createBuffer(1, len, c.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.5);
+    const src = c.createBufferSource(); src.buffer = b;
+    const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 5200; bp.Q.value = 0.9;
+    const g = c.createGain(); g.gain.value = vol;
+    src.connect(bp).connect(g).connect(c.destination);
+    src.start(when);
+  }
+
+  /* ---------------- 3 bài nhạc nền vui tươi ---------------- */
+  const MAJ = [0,2,4,5,7,9,11];
+  const deg = (d, oct=0) => { const o = Math.floor(d/7); return 60 + oct*12 + MAJ[((d%7)+7)%7] + o*12; };
+
+  /* [bậc quãng tám, số phách 1/16] */
+  const SONGS = [
+    { name:'Bé Vui', key:0, bpm:116, prog:[0,7,9,5],
+      mel:[[0,2],[4,2],[7,2],[9,2],[7,4],[4,2],[0,2],[2,4],
+           [4,2],[7,2],[11,2],[9,2],[7,4],[9,2],[7,2],[4,2],[2,2],[0,4],
+           [7,2],[9,2],[11,2],[14,2],[11,4],[9,2],[7,2],[9,4],
+           [4,2],[7,2],[9,2],[7,2],[4,6],[2,2],[0,4]] },
+    { name:'Nắng Mai', key:5, bpm:126, prog:[0,9,5,7],
+      mel:[[4,2],[4,2],[7,2],[9,2],[11,4],[9,2],[7,2],[4,4],
+           [2,2],[4,2],[7,2],[4,2],[2,4],[0,2],[2,2],[4,4],
+           [7,2],[11,2],[14,2],[11,2],[9,4],[7,2],[9,2],[7,4],
+           [4,2],[2,2],[0,2],[2,2],[4,8]] },
+    { name:'Nhịp Chim', key:7, bpm:104, prog:[0,5,0,7],
+      mel:[[0,3],[2,1],[4,2],[7,2],[4,2],[2,2],[0,4],
+           [4,2],[7,2],[9,2],[7,2],[4,4],[2,2],[4,2],[7,4],
+           [9,2],[11,2],[9,2],[7,2],[4,2],[2,2],[0,4],
+           [7,2],[4,2],[2,2],[4,2],[0,8]] }
+  ];
+
+  const MUS = { idx: 0, step: 0, t: 0, timer: null, bar: 0 };
+
+  function playStep(step, when){
+    const song = SONGS[MUS.idx];
+    const spb = 60 / song.bpm / 4;
+    const bar = Math.floor(step / 16) % 4;
+    const chord = (song.prog[bar] + song.key) % 12;
+
+    /* trống */
+    if (step % 8 === 0) kick(when);
+    if (step % 4 === 2) hats(when, 0.028);
+    if (step % 8 === 4) shaker(when, 0.05);
+
+    /* bass ở phách 1 và 3 */
+    if (step % 8 === 0){
+      const root = 36 + chord;
+      bass(440 * Math.pow(2, (root - 69) / 12), when, spb * 7, 0.10);
+    }
+
+    /* hợp âm đệm mỗi ô nhịp */
+    if (step % 16 === 0){
+      const root = 60 + ((chord + 12 - song.key) % 12);
+      [0, 4, 7].forEach((s, k) => pluck(440 * Math.pow(2, (root + s - 69) / 12), when + k * 0.012, spb * 14, 0.030));
+    }
+
+    /* giai điệu */
+    let acc = 0;
+    for (const [d, len] of song.mel){
+      if (step >= acc && step < acc + len){
+        if (step === acc){
+          const midi = 60 + song.key + (deg(d) - 60);
+          marimba(440 * Math.pow(2, (midi - 69) / 12), when, spb * len * 0.95, 0.085);
+          if (len > 3) marimba(440 * Math.pow(2, (midi + 12 - 69) / 12), when + spb * 0.25, spb * len * 0.4, 0.022);
+        }
+        break;
+      }
+      acc += len;
+    }
+  }
+
+  function musicOn(){
+    musicOff();
+    if (!S.music) return;
+    const c = ac();
+    MUS.t = c.currentTime + 0.08;
+    MUS.step = 0;
+    MUS.timer = setInterval(() => {
+      const song = SONGS[MUS.idx];
+      const spb = 60 / song.bpm / 4;
+      while (MUS.t < ac().currentTime + 0.3){
+        playStep(MUS.step, MUS.t);
+        MUS.t += spb;
+        MUS.step++;
+        if (MUS.step % 128 === 0){
+          MUS.idx = (MUS.idx + 1) % SONGS.length;
+          MUS.step = 0;
+          const ns = SONGS[MUS.idx];
+          MUS.t = ac().currentTime + 0.15;
+          break;
+        }
+      }
+    }, 30);
+  }
+  function musicOff(){ clearInterval(MUS.timer); MUS.timer = null; }
+
+  const sfx = {
+    tap(when){ marimba(880, when, 0.12, 0.10); },
+    plop(when){
+      marimba(660, when, 0.18, 0.13);
+      marimba(1320, when + 0.01, 0.10, 0.04);
+    },
+    swish(when){
+      const c = ac(), len = Math.floor(c.sampleRate * 0.4);
+      const b = c.createBuffer(1, len, c.sampleRate), d = b.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.4);
+      const src = c.createBufferSource(); src.buffer = b;
+      const f = c.createBiquadFilter(); f.type = 'bandpass';
+      f.frequency.setValueAtTime(600, when);
+      f.frequency.exponentialRampToValueAtTime(4200, when + 0.34);
+      f.Q.value = 1.6;
+      const g = c.createGain(); g.gain.value = 0.16;
+      src.connect(f).connect(g).connect(c.destination); src.start(when);
+    },
+    win(when){
+      [0,4,7,12,16,19].forEach((s,i) =>
+        marimba(523.25 * Math.pow(2, s/12), when + i*0.1, 0.42, 0.09));
+    }
+  };
+  function play(name){ if (!S.sound) return; try{ sfx[name](ac().currentTime); }catch(e){} }
+
+  /* ---------------- tải hình ---------------- */
+  function svgToImage(str){
+    return new Promise((res, rej) => {
+      const blob = new Blob([str], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = () => { URL.revokeObjectURL(url); res(img); };
+      img.onerror = e => { URL.revokeObjectURL(url); rej(e); };
+      img.src = url;
+    });
+  }
+
+  let baseData = null;     /* ImageData gốc (nét + nền trắng) */
+  let workData = null;     /* ImageData đang vẽ */
+  let labels = Int32Array; /* nhãn vùng cho từng pixel */
+  let regions = [];        /* [{id, size, bbox, touchesEdge}] */
+
+  const cache = {};
+  async function getSvg(key){
+    if (cache[key]) return cache[key];
+    const r = await fetch('art/' + key + '.svg');
+    let txt = await r.text();
+    const m = txt.match(/viewBox="([^"]+)"/);
+    if (m) txt = txt.replace(m[0], `viewBox="${m[1]}" width="${SIZE}" height="${SIZE}" preserveAspectRatio="xMidYMid meet"`);
+    cache[key] = txt;
+    return txt;
+  }
+
+  async function buildArt(key){
+    const img = await svgToImage(await getSvg(key));
+    ctx.setTransform(1,0,0,1,0,0);
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0,0,SIZE,SIZE);
+    ctx.drawImage(img, 0, 0, SIZE, SIZE);
+
+    baseData = ctx.getImageData(0,0,SIZE,SIZE);
+    workData = new ImageData(new Uint8ClampedArray(baseData.data), SIZE, SIZE);
+
+    /* mặt nạ nét: pixel tối */
+    const d = baseData.data;
+    const line = new Uint8Array(N);
+    for (let p = 0; p < N; p++){
+      const i = p*4;
+      if (d[i] + d[i+1] + d[i+2] < 520) line[p] = 1;
+    }
+
+    /* dán nhãn vùng trắng */
+    labels = new Int32Array(N).fill(-1);
+    regions = [];
+    const stack = new Int32Array(N);
+    let sp = 0, next = 0;
+
+    for (let start = 0; start < N; start++){
+      if (labels[start] !== -1 || line[start]) continue;
+      const id = next++;
+      const reg = { id, size: 0, x0: SIZE, y0: SIZE, x1: 0, y1: 0, edge: false };
+      labels[start] = id; stack[0] = start; sp = 1;
+      while (sp){
+        const p = stack[--sp];
+        const x = p % SIZE, y = (p - x) / SIZE;
+        reg.size++;
+        if (x < reg.x0) reg.x0 = x;
+        if (x > reg.x1) reg.x1 = x;
+        if (y < reg.y0) reg.y0 = y;
+        if (y > reg.y1) reg.y1 = y;
+        if (x === 0 || y === 0 || x === SIZE-1 || y === SIZE-1) reg.edge = true;
+        if (x > 0){ const q = p-1; if (labels[q] === -1 && !line[q]){ labels[q] = id; stack[sp++] = q; } }
+        if (x < SIZE-1){ const q = p+1; if (labels[q] === -1 && !line[q]){ labels[q] = id; stack[sp++] = q; } }
+        if (y > 0){ const q = p-SIZE; if (labels[q] === -1 && !line[q]){ labels[q] = id; stack[sp++] = q; } }
+        if (y < SIZE-1){ const q = p+SIZE; if (labels[q] === -1 && !line[q]){ labels[q] = id; stack[sp++] = q; } }
+      }
+      regions.push(reg);
+    }
+    /* bỏ vùng chạm mép ngoài và vùng quá nhỏ */
+    regions.forEach(r => {
+      const ok = !r.edge && r.size > 140;
+      r.paint = ok;
+    });
+    S.total = regions.filter(r => r.paint).length;
+    S.filled = new Set();
+    ctx.putImageData(workData, 0, 0);
+  }
+
+  /* ---------------- tô màu có hiệu ứng lan toả ---------------- */
+  function paint(id, colorIdx, cx, cy){
+    const reg = regions[id];
+    if (!reg || !reg.paint) return;
+    const [r, g, b] = RGB[colorIdx];
+
+    /* BFS trong vùng, lưu thứ tự theo khoảng cách từ điểm chạm */
+    const order = new Int32Array(reg.size);
+    const dist = new Uint16Array(N);
+    let o = 0, maxD = 1;
+    const q = new Int32Array(reg.size);
+    let head = 0, tail = 0;
+    let seed = cy * SIZE + cx;
+    if (labels[seed] !== id){
+      /* điểm chạm rơi vào vùng khác → lấy tâm bbox */
+      seed = ((reg.y0 + reg.y1) >> 1) * SIZE + ((reg.x0 + reg.x1) >> 1);
+      if (labels[seed] !== id) seed = reg.x0 + reg.y0 * SIZE;
+    }
+    dist[seed] = 1; q[tail++] = seed;
+    while (head < tail){
+      const p = q[head++];
+      order[o++] = p;
+      const dd = dist[p];
+      if (dd > maxD) maxD = dd;
+      const x = p % SIZE, y = (p - x) / SIZE;
+      if (x > 0){ const n = p-1; if (labels[n] === id && !dist[n]){ dist[n] = dd+1; q[tail++] = n; } }
+      if (x < SIZE-1){ const n = p+1; if (labels[n] === id && !dist[n]){ dist[n] = dd+1; q[tail++] = n; } }
+      if (y > 0){ const n = p-SIZE; if (labels[n] === id && !dist[n]){ dist[n] = dd+1; q[tail++] = n; } }
+      if (y < SIZE-1){ const n = p+SIZE; if (labels[n] === id && !dist[n]){ dist[n] = dd+1; q[tail++] = n; } }
+    }
+
+    const data = workData.data;
+    const bx = reg.x0, by = reg.y0, bw = reg.x1 - reg.x0 + 1, bh = reg.y1 - reg.y0 + 1;
+    const DUR = Math.min(620, 200 + Math.sqrt(reg.size) * 1.4);
+    const t0 = performance.now();
+    let shown = 0;
+
+    function frame(t){
+      const pr = Math.min(1, (t - t0) / DUR);
+      const lim = Math.max(1, Math.ceil(pr * pr * (maxD + 4)));
+      while (shown < o && dist[order[shown]] <= lim){
+        const i = order[shown] * 4;
+        data[i] = r; data[i+1] = g; data[i+2] = b; data[i+3] = 255;
+        shown++;
+      }
+      ctx.putImageData(workData, 0, 0, bx, by, bw, bh);
+      if (pr < 1) requestAnimationFrame(frame);
+      else {
+        while (shown < o){ const i = order[shown++]*4; data[i]=r; data[i+1]=g; data[i+2]=b; data[i+3]=255; }
+        ctx.putImageData(workData, 0, 0, bx, by, bw, bh);
+        S.filled.add(id);
+        if (S.filled.size >= S.total) setTimeout(celebrate, 260);
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function celebrate(){
+    play('win');
+    toast('Tuyệt vời! 🎉');
+    cv.classList.remove('done'); void cv.offsetWidth; cv.classList.add('done');
+    for (let i = 0; i < 42; i++){
+      const c = document.createElement('div');
+      c.className = 'conf';
+      c.style.left = (8 + Math.random()*84) + 'vw';
+      c.style.top = '-20px';
+      c.style.background = COLORS[Math.floor(Math.random()*(COLORS.length-1))];
+      c.style.borderRadius = Math.random() > .5 ? '50%' : '4px';
+      c.style.setProperty('--dx', (Math.random()*180-90) + 'px');
+      c.style.animationDelay = (Math.random()*.5) + 's';
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 2600);
+    }
+  }
+
+  function toast(txt){
+    const t = $('#toast'); t.textContent = txt; t.classList.add('show');
+    clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 1700);
+  }
+  function spark(x, y, color){
+    const d = document.createElement('div');
+    d.className = 'spark';
+    d.style.left = x + 'px'; d.style.top = y + 'px';
+    d.style.background = color;
+    document.body.appendChild(d);
+    setTimeout(() => d.remove(), 600);
+  }
+
+  /* ---------------- chạm ---------------- */
+  function onDown(e){
+    e.preventDefault();
+    const rect = cv.getBoundingClientRect();
+    const x = Math.round((e.clientX - rect.left) / rect.width * SIZE);
+    const y = Math.round((e.clientY - rect.top) / rect.height * SIZE);
+    if (x < 0 || y < 0 || x >= SIZE || y >= SIZE) return;
+    const id = labels[y * SIZE + x];
+    const reg = regions[id];
+    if (!reg || !reg.paint){ play('tap'); return; }
+    spark(e.clientX, e.clientY, COLORS[S.color]);
+    play('plop');
+    if (navigator.vibrate) navigator.vibrate(8);
+    paint(id, S.color, x, y);
+  }
+  cv.addEventListener('pointerdown', onDown, { passive: false });
+
+  /* ---------------- tranh ---------------- */
+  const cur = () => THEMES[S.t].items[S.i];
+
+  async function show(){
+    const [key, name] = cur();
+    $('#title').textContent = name;
+    $('#loading').classList.remove('hide');
+    try {
+      await buildArt(key);
+      $('#loading').classList.add('hide');
+    } catch(err) {
+      console.warn('art fail', key, err);
+      $('#loading').classList.add('hide');
+    }
+    painting = false;
+  }
+
+  let painting = false;
+  function go(d){
+    if (painting) return;
+    const n = THEMES[S.t].items.length;
+    S.i = (S.i + d + n) % n;
+    play('tap');
+    show();
+  }
+
+  function pickTheme(k){
+    S.t = k; S.i = 0;
+    document.querySelectorAll('.theme').forEach((b, j) => b.classList.toggle('on', j === k));
+    play('tap');
+    show();
+  }
+
+  /* ---------------- UI ---------------- */
+  THEMES.forEach((th, k) => {
+    const b = document.createElement('button');
+    b.className = 'theme';
+    b.innerHTML = `<span class="em">${th.em}</span><span class="nm">${th.name}</span>`;
+    b.setAttribute('aria-label', th.name);
+    b.addEventListener('pointerdown', e => { e.preventDefault(); pickTheme(k); });
+    $('#themes').appendChild(b);
+  });
+
+  COLORS.forEach((c, k) => {
+    const b = document.createElement('button');
+    b.className = 'col' + (k === 0 ? ' on' : '');
+    b.dataset.k = k;
+    b.style.background = c;
+    b.setAttribute('aria-label', 'Màu ' + (k + 1));
+    if (c === '#FFFFFF') b.style.boxShadow = '0 5px 0 rgba(74,59,50,.14),0 10px 18px rgba(74,59,50,.12),inset 0 0 0 2px #eee';
+    b.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      S.color = k;
+      document.querySelectorAll('.col').forEach(x => x.classList.toggle('on', x === b));
+      play('tap');
+    });
+    $('#palette').appendChild(b);
+  });
+
+  $('#prev').addEventListener('click', () => go(-1));
+  $('#next').addEventListener('click', () => go(1));
+
+  $('#wand').addEventListener('click', () => {
+    play('swish');
+    const list = regions.filter(r => r.paint && !S.filled.has(r.id));
+    list.forEach((r, k) => setTimeout(() => {
+      paint(r.id, Math.floor(Math.random()*(COLORS.length-1)), (r.x0+r.x1)>>1, (r.y0+r.y1)>>1);
+      if (k % 3 === 0) play('plop');
+    }, k * 55));
+  });
+
+  $('#reset').addEventListener('click', () => {
+    if (!workData) return;
+    workData.data.set(baseData.data);
+    ctx.putImageData(workData, 0, 0);
+    S.filled.clear();
+    play('tap');
+  });
+
+  $('#music').addEventListener('click', () => {
+    S.music = !S.music;
+    $('#music').classList.toggle('off', !S.music);
+    $('#music').textContent = S.music ? '🎵' : '🔇';
+    if (S.music) musicOn(); else musicOff();
+    play('tap');
+  });
+
+  /* vuốt để đổi tranh (bắt đầu ngoài canvas) */
+  stage.addEventListener('pointerdown', e => {
+    if (e.target.closest('button') || e.target === cv) return;
+    sx = e.clientX; sy = e.clientY; sw = true;
+  });
+  stage.addEventListener('pointerup', e => {
+    if (!sw) return; sw = false;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
+  });
+
+  /* ---------------- khởi động ---------------- */
+  async function start(){
+    ac();
+    $('#splash').classList.add('hide');
+    musicOn();
+    try { if (navigator.wakeLock) await navigator.wakeLock.request('screen'); } catch(e){}
+    show();
+    pickTheme(0);
+  }
+  $('#play').addEventListener('click', start);
+  fitCanvas();
+
+  /* tải sẵn tranh đầu tiên khi mở trang */
+  fitCanvas();
+  show().then(() => document.querySelector('.theme')?.classList.add('on'));
+  document.addEventListener('gesturestart', e => e.preventDefault());
+  document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
+})();
+</script>
+</body>
+</html>
